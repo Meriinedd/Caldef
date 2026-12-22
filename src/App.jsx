@@ -43,7 +43,7 @@ import {
   rollNegotiatedCommand,
 } from './data/commandQuests'
 
-const GUEST_ENTERED_KEY = 'caldift_guest_mode_v1'
+const GUEST_SESSION_KEY = 'caldef_guest_session_v2'
 
 function generateEntryId(prefix = 'id') {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
@@ -61,11 +61,14 @@ export default function App() {
   const [heroProfileOpen, setHeroProfileOpen] = useState(false)
   const [guestMode, setGuestMode] = useState(() => {
     try {
-      return window.localStorage.getItem(GUEST_ENTERED_KEY) === '1'
+      // ล้างค่าเก่าที่เคยค้างใน localStorage เพื่อให้เปิดเว็บใหม่แล้วเจอหน้าล็อกอิน Gmail ก่อนเสมอ
+      window.localStorage.removeItem('caldift_guest_mode_v1')
+      return window.sessionStorage.getItem(GUEST_SESSION_KEY) === '1'
     } catch {
       return false
     }
   })
+  const [authReady, setAuthReady] = useState(!isFirebaseConfigured)
   const [authLoading, setAuthLoading] = useState(false)
 
   // Firebase Auth & Sync state
@@ -95,6 +98,7 @@ export default function App() {
     const unsubscribe = subscribeAuthState(async (user) => {
       setCloudUser(user)
       setSyncError('')
+      setAuthReady(true)
 
       if (!user) {
         remoteLoadedUidRef.current = null
@@ -596,11 +600,21 @@ export default function App() {
 
   const handleContinueAsGuest = () => {
     try {
-      window.localStorage.setItem(GUEST_ENTERED_KEY, '1')
+      window.sessionStorage.setItem(GUEST_SESSION_KEY, '1')
     } catch {
       // ignore
     }
     setGuestMode(true)
+  }
+
+  const handleBackToLogin = () => {
+    try {
+      window.sessionStorage.removeItem(GUEST_SESSION_KEY)
+    } catch {
+      // ignore
+    }
+    setGuestMode(false)
+    setEditingCharacter(false)
   }
 
   const handleSignOut = async () => {
@@ -611,7 +625,7 @@ export default function App() {
       }
       await signOutFirebase()
       try {
-        window.localStorage.removeItem(GUEST_ENTERED_KEY)
+        window.sessionStorage.removeItem(GUEST_SESSION_KEY)
       } catch {
         // ignore
       }
@@ -941,6 +955,20 @@ export default function App() {
     setActiveTab('hero')
   }
 
+  // Wait briefly for Firebase Auth session check to avoid flashing wrong screen
+  if (!authReady) {
+    return (
+      <div className="flex min-h-screen items-center justify-center px-4">
+        <div className="card-cute px-8 py-6 text-center">
+          <p className="font-display text-xl font-bold text-[#2ecc95]">Caldef</p>
+          <p className="mt-1 text-xs font-semibold text-[#8a758e]">
+            กำลังตรวจสอบบัญชีผู้ใช้...
+          </p>
+        </div>
+      </div>
+    )
+  }
+
   // Show Gmail Login / Guest gate before entering
   if (!cloudUser && !guestMode) {
     return (
@@ -961,6 +989,9 @@ export default function App() {
         profile={activeProfile}
         isEditing={Boolean(activeProfile.characterCreated && editingCharacter)}
         onCancel={() => setEditingCharacter(false)}
+        onBackToLogin={
+          !cloudUser && isFirebaseConfigured ? handleBackToLogin : undefined
+        }
         onComplete={handleCompleteCharacter}
       />
     )

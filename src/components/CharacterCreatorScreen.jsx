@@ -26,6 +26,7 @@ export default function CharacterCreatorScreen({
   profile,
   isEditing = false,
   onCancel,
+  onBackToLogin,
   onComplete,
 }) {
   const fileInputRef = useRef(null)
@@ -127,7 +128,7 @@ export default function CharacterCreatorScreen({
             </h1>
           </div>
 
-          {isEditing && onCancel && (
+          {isEditing && onCancel ? (
             <button
               type="button"
               onClick={onCancel}
@@ -135,7 +136,15 @@ export default function CharacterCreatorScreen({
             >
               ยกเลิก
             </button>
-          )}
+          ) : onBackToLogin ? (
+            <button
+              type="button"
+              onClick={onBackToLogin}
+              className="btn-game btn-cream rounded-2xl px-3 py-2 text-[11px] font-bold"
+            >
+              ล็อกอิน Gmail
+            </button>
+          ) : null}
         </div>
 
         {/* Step Indicator */}
