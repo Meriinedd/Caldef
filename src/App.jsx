@@ -988,10 +988,13 @@ export default function App() {
       <CharacterCreatorScreen
         profile={activeProfile}
         isEditing={Boolean(activeProfile.characterCreated && editingCharacter)}
+        cloudUser={cloudUser}
+        firebaseConfigured={isFirebaseConfigured}
         onCancel={() => setEditingCharacter(false)}
         onBackToLogin={
           !cloudUser && isFirebaseConfigured ? handleBackToLogin : undefined
         }
+        onSignOut={cloudUser ? handleSignOut : undefined}
         onComplete={handleCompleteCharacter}
       />
     )

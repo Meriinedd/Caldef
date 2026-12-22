@@ -25,8 +25,11 @@ import {
 export default function CharacterCreatorScreen({
   profile,
   isEditing = false,
+  cloudUser = null,
+  firebaseConfigured = false,
   onCancel,
   onBackToLogin,
+  onSignOut,
   onComplete,
 }) {
   const fileInputRef = useRef(null)
@@ -136,6 +139,21 @@ export default function CharacterCreatorScreen({
             >
               ยกเลิก
             </button>
+          ) : cloudUser ? (
+            <div className="flex flex-col items-end gap-1">
+              <span className="max-w-[155px] truncate rounded-full bg-[#e3faef] px-2.5 py-0.5 text-[10px] font-bold text-[#1c8a62] ring-1 ring-[#b9ebd5]">
+                {cloudUser.email || cloudUser.displayName || 'ล็อกอินแล้ว'}
+              </span>
+              {onSignOut && (
+                <button
+                  type="button"
+                  onClick={onSignOut}
+                  className="text-[10px] font-bold text-[#8a758e] underline hover:text-rose-600"
+                >
+                  เปลี่ยนบัญชี / ออก
+                </button>
+              )}
+            </div>
           ) : onBackToLogin ? (
             <button
               type="button"
@@ -144,6 +162,10 @@ export default function CharacterCreatorScreen({
             >
               ล็อกอิน Gmail
             </button>
+          ) : !firebaseConfigured ? (
+            <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold text-amber-800">
+              โหมดในเครื่อง
+            </span>
           ) : null}
         </div>
 

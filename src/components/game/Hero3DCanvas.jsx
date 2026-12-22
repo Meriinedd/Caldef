@@ -406,7 +406,7 @@ export default function Hero3DCanvas({ stats, heightClass = 'h-[280px]', compact
     renderer.setSize(width, height)
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     renderer.shadowMap.enabled = true
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    renderer.shadowMap.type = THREE.PCFShadowMap
     container.innerHTML = ''
     container.appendChild(renderer.domElement)
 
@@ -446,11 +446,11 @@ export default function Hero3DCanvas({ stats, heightClass = 'h-[280px]', compact
     window.addEventListener('resize', handleResize)
 
     let rafId = 0
-    const clock = new THREE.Clock()
+    const startMs = performance.now()
 
     const animate = () => {
       rafId = window.requestAnimationFrame(animate)
-      const t = clock.getElapsedTime()
+      const t = (performance.now() - startMs) / 1000
 
       if (!dragRef.current.dragging) {
         dragRef.current.rotY += 0.0045
