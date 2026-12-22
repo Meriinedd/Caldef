@@ -6,6 +6,7 @@ import {
   GOAL_PRESETS,
   calculateTargets,
 } from '../utils/nutrition'
+import BmrTdeeTip from './food/BmrTdeeTip'
 
 export default function ProfileSettingsModal({
   isOpen,
@@ -278,9 +279,9 @@ export default function ProfileSettingsModal({
                   </p>
                 </button>
               </div>
-              <p className="mt-1.5 text-[11px] text-slate-500">
-                * BMR คือพลังงานตอนพักเฉย ๆ • TDEE คือพลังงานรวมเดิน/ออกกำลังกายทั้งวัน
-              </p>
+              <div className="mt-2">
+                <BmrTdeeTip bmr={targets.bmr} tdee={targets.tdee} compact />
+              </div>
             </div>
 
             <label className="block pt-1 text-xs font-medium text-slate-600">

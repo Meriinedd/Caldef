@@ -1,5 +1,6 @@
 import { Flame, SlidersHorizontal, Heart, Zap, Droplet } from 'lucide-react'
 import { round1 } from '../../utils/nutrition'
+import BmrTdeeTip from './BmrTdeeTip'
 
 function MacroRow({
   icon: Icon,
@@ -161,6 +162,10 @@ export default function DailySummaryCard({
           iconBgClass="bg-[#ffe8ee] text-[#d93d68]"
           textClass="text-[#d93d68]"
         />
+      </div>
+      {/* Expandable BMR vs TDEE health tip */}
+      <div className="mt-3.5">
+        <BmrTdeeTip bmr={targets.bmr} tdee={targets.tdee} compact />
       </div>
     </section>
   )
