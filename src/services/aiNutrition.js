@@ -1,5 +1,7 @@
 import { THAI_FOOD_DATABASE } from '../data/thaiFoods'
 import { round1 } from '../utils/nutrition'
+import { getFoodEmoji } from '../utils/foodVisuals'
+import { lookupCachedFood, saveCachedFood } from './foodCache'
 
 /**
  * AI Nutrition Service (Live Backend API + Automatic Mock Fallback)
@@ -232,22 +234,52 @@ export async function checkAiBackendHealth() {
   }
 }
 
-export async function analyzeFoodWithAI(query) {
-  if (!query || !query.trim()) {
+export async function analyzeFoodWithAI(query, options = {}) {
+  const { forceRefresh = false } = options
+  const cleanQuery = (query || '').trim()
+  if (!cleanQuery) {
     throw new Error('กรุณาพิมพ์ชื่ออาหารหรือรายละเอียดมื้ออาหารก่อนวิเคราะห์')
   }
 
+  // 1) ค้นหาจากฐานข้อมูลแคชก่อน (ประหยัด API และตอบกลับทันที)
+  if (!forceRefresh) {
+    const cached = await lookupCachedFood(cleanQuery)
+    if (cached) {
+      return {
+        ...cached,
+        isMock: cached.provider === 'mock',
+        fromCache: true,
+        note: `ดึงจากฐานข้อมูลที่บันทึกไว้แล้ว (ไม่ต้องเรียก AI ซ้ำ) • ${cached.note || ''}`.replace(/\s*•\s*$/, ''),
+      }
+    }
+  }
+
+  // 2) ยังไม่เคยบันทึก → ให้ AI จริงรีเสิร์ช หรือใช้ Mock fallback
+  let result
   try {
-    return await postJson('/api/nutrition/analyze', { query: query.trim() })
+    const live = await postJson('/api/nutrition/analyze', { query: cleanQuery })
+    result = {
+      ...live,
+      emoji: live.emoji || getFoodEmoji(live.name || cleanQuery),
+      fromCache: false,
+    }
   } catch (err) {
-    // Fallback ไปโหมดจำลองหากยังไม่เปิด Backend API หรือยังไม่ได้ตั้งค่า GEMINI_API_KEY
     await delay(250)
     const reason =
       err.code === 'AI_NOT_CONFIGURED'
         ? 'ยังไม่ได้ใส่ GEMINI_API_KEY ฝั่ง Server'
         : 'ใช้โหมดจำลองชั่วคราว เพราะยังไม่ต่อ Backend API'
-    return estimateFromTextMock(query, reason)
+    const mocked = estimateFromTextMock(cleanQuery, reason)
+    result = {
+      ...mocked,
+      emoji: getFoodEmoji(mocked.name || cleanQuery),
+      fromCache: false,
+    }
   }
+
+  // 3) บันทึกไว้ในฐานข้อมูลแคชอัตโนมัติ (localStorage + Firestore ถ้าเป็น Gemini Live)
+  await saveCachedFood(cleanQuery, result)
+  return result
 }
 
 export async function suggestMealsForRemaining({

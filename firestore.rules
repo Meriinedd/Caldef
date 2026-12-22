@@ -13,6 +13,12 @@ service cloud.firestore {
       allow write: if request.auth != null && request.auth.uid == userId;
     }
 
+    // ฐานข้อมูลอาหารที่ AI รีเสิร์ชไว้แล้ว (ใช้ร่วมกันเพื่อไม่ต้องเรียก AI ซ้ำ)
+    match /foods/{foodKey} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null;
+    }
+
     // คำสั่งภารกิจระหว่างผู้เล่น:
     // - อ่านได้เฉพาะผู้สั่งหรือผู้รับ
     // - สร้างได้เฉพาะผู้สั่งที่พลังมากกว่าผู้รับจริง

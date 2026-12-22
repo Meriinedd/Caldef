@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Sparkles,
   Wand2,
@@ -7,8 +7,14 @@ import {
   UtensilsCrossed,
   ChevronDown,
   ChevronUp,
+  RefreshCw,
+  Camera,
+  Trash2,
+  Database,
 } from 'lucide-react'
 import { MEAL_TYPES } from '../../data/defaultState'
+import { processAvatarFile } from '../../utils/avatar'
+import { getFoodEmoji } from '../../utils/foodVisuals'
 import {
   analyzeFoodWithAI,
   checkAiBackendHealth,
@@ -20,10 +26,12 @@ export default function AiNutritionPanel({
   remainingProtein,
   onAddFoodItem,
 }) {
+  const photoInputRef = useRef(null)
   const [isOpen, setIsOpen] = useState(false)
   const [mode, setMode] = useState('analyze') // 'analyze' | 'suggest'
   const [mealType, setMealType] = useState('dinner')
   const [query, setQuery] = useState('')
+  const [attachedPhoto, setAttachedPhoto] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [analysisResult, setAnalysisResult] = useState(null)
@@ -42,25 +50,41 @@ export default function AiNutritionPanel({
 
   const isLive = aiStatus.online && aiStatus.aiConfigured
 
-  const handleAnalyze = async (e) => {
-    e.preventDefault()
+  const runAnalyze = async (forceRefresh = false) => {
     setError('')
-    setAnalysisResult(null)
+    if (!forceRefresh) setAnalysisResult(null)
     if (!query.trim()) {
-      setError('พิมพ์ชื่อเมนู เช่น "ข้าวสวย 2 ทัพพี + อกไก่ + ไข่ต้ม 2 ฟอง"')
+      setError('พิมพ์ชื่อเมนู เช่น "แรปลาบอกไก่ โจนส์สลัด" หรือ "ข้าว 2 ทัพพี + อกไก่"')
       return
     }
     setLoading(true)
     try {
-      const result = await analyzeFoodWithAI(query)
+      const result = await analyzeFoodWithAI(query, { forceRefresh })
       setAnalysisResult(result)
-      if (!result.isMock) {
+      if (!result.isMock && !result.fromCache) {
         setAiStatus({ online: true, aiConfigured: true, model: result.model })
       }
     } catch (err) {
       setError(err.message || 'วิเคราะห์ไม่สำเร็จ กรุณาลองใหม่')
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleAnalyze = (e) => {
+    e.preventDefault()
+    runAnalyze(false)
+  }
+
+  const handlePhotoUpload = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    try {
+      const dataUrl = await processAvatarFile(file, 320, 0.78)
+      setAttachedPhoto(dataUrl)
+    } catch (err) {
+      setError(err.message || 'แนบรูปไม่สำเร็จ')
     }
   }
 
@@ -84,7 +108,7 @@ export default function AiNutritionPanel({
     }
   }
 
-  const addEntry = (item) => {
+  const addEntry = (item, imageDataUrl = '') => {
     onAddFoodItem(mealType, {
       name: item.name,
       serving: item.serving,
@@ -92,7 +116,13 @@ export default function AiNutritionPanel({
       protein: item.protein,
       carbs: item.carbs,
       fat: item.fat,
-      source: item.isMock === false ? 'ai-live' : 'ai-mock',
+      emoji: item.emoji || getFoodEmoji(item.name),
+      imageDataUrl: imageDataUrl || item.imageDataUrl || '',
+      source: item.fromCache
+        ? 'ai-cache'
+        : item.isMock === false
+          ? 'ai-live'
+          : 'ai-mock',
     })
   }
 
@@ -210,13 +240,34 @@ export default function AiNutritionPanel({
 
               {analysisResult && (
                 <div className="space-y-3 rounded-2xl border-2 border-[#c7f0dc] bg-white p-3.5">
-                  <div>
-                    <p className="text-sm font-bold text-[#3d3142]">
-                      {analysisResult.name}
-                    </p>
-                    <p className="text-xs text-[#8a758e]">
-                      ปริมาณ: {analysisResult.serving}
-                    </p>
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-[#e9decb] bg-[#fffaf4] text-2xl">
+                      {attachedPhoto ? (
+                        <img
+                          src={attachedPhoto}
+                          alt={analysisResult.name}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <span>{analysisResult.emoji || getFoodEmoji(analysisResult.name)}</span>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <p className="text-sm font-bold text-[#3d3142]">
+                          {analysisResult.name}
+                        </p>
+                        {analysisResult.fromCache && (
+                          <span className="inline-flex items-center gap-0.5 rounded-full bg-[#eef6ff] px-2 py-0.5 text-[10px] font-bold text-[#2d7cd4]">
+                            <Database size={10} />
+                            จากฐานข้อมูลแคช
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-[#8a758e]">
+                        ปริมาณ: {analysisResult.serving}
+                      </p>
+                    </div>
                   </div>
 
                   <div className="flex flex-wrap gap-1.5 text-xs font-bold tabular-nums">
@@ -234,13 +285,52 @@ export default function AiNutritionPanel({
                     </span>
                   </div>
 
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <input
+                      ref={photoInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handlePhotoUpload}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => photoInputRef.current?.click()}
+                      className="btn-game btn-cream flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-bold"
+                    >
+                      <Camera size={12} />
+                      {attachedPhoto ? 'เปลี่ยนรูปอาหาร' : 'แนบรูปอาหาร'}
+                    </button>
+                    {attachedPhoto && (
+                      <button
+                        type="button"
+                        onClick={() => setAttachedPhoto('')}
+                        className="btn-game btn-cream flex items-center gap-1 rounded-xl px-2 py-1.5 text-[11px] font-bold text-rose-600"
+                      >
+                        <Trash2 size={12} />
+                      </button>
+                    )}
+                    {analysisResult.fromCache && (
+                      <button
+                        type="button"
+                        disabled={loading}
+                        onClick={() => runAnalyze(true)}
+                        className="btn-game btn-cream flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-[#6d4ac9]"
+                      >
+                        <RefreshCw size={11} className={loading ? 'animate-spin' : ''} />
+                        รีเสิร์ชใหม่ด้วย AI
+                      </button>
+                    )}
+                  </div>
+
                   <p className="text-[11px] text-[#8a758e]">{analysisResult.note}</p>
 
                   <button
                     type="button"
                     onClick={() => {
-                      addEntry(analysisResult)
+                      addEntry(analysisResult, attachedPhoto)
                       setAnalysisResult(null)
+                      setAttachedPhoto('')
                       setQuery('')
                     }}
                     className="btn-game btn-peach flex w-full items-center justify-center gap-1.5 rounded-2xl py-2.5 text-sm font-bold"

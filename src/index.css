@@ -13,6 +13,15 @@
     background-image: radial-gradient(#f2dfd0 1.2px, transparent 1.2px);
     background-size: 20px 20px;
   }
+
+  /* ป้องกันเบราว์เซอร์มือถือ (โดยเฉพาะ iOS Safari) ซูมจออัตโนมัติเมื่อแตะพิมพ์ช่อง input */
+  @media (max-width: 768px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
 }
 
 .font-display {
