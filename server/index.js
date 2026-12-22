@@ -238,7 +238,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/health') {
       sendJson(res, 200, {
         ok: true,
-        service: 'caldift-ai-api',
+        service: 'caldef-ai-api',
         aiConfigured: Boolean(GEMINI_API_KEY),
         model: GEMINI_MODEL,
       })
@@ -270,7 +270,7 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   console.log(
-    `[Caldift API] running at http://localhost:${PORT} (Gemini configured: ${Boolean(
+    `[Caldef API] running at http://localhost:${PORT} (Gemini configured: ${Boolean(
       GEMINI_API_KEY,
     )})`,
   )

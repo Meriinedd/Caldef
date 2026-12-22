@@ -1,4 +1,4 @@
-# Caldift
+# Caldef
 
 เว็บแอปติดตามแคลอรี่ สารอาหาร และตารางเวทเทรนนิ่ง (React 19 + Vite 8 + Tailwind CSS v4)
 

@@ -7,7 +7,7 @@ export default function handler(req, res) {
   const { apiKey, model } = getGeminiConfig()
   return res.status(200).json({
     ok: true,
-    service: 'caldift-ai-api',
+    service: 'caldef-ai-api',
     aiConfigured: Boolean(apiKey),
     model,
   })

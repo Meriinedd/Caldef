@@ -31,7 +31,7 @@ export default function Navbar({
             </div>
             <div className="min-w-0">
               <h1 className="font-display text-base leading-none font-bold tracking-tight text-[#3d3142]">
-                Caldift
+                Caldef
               </h1>
               <p className="mt-0.5 max-w-[96px] truncate text-[10px] font-semibold text-[#9a869e]">
                 {cloudUser ? cloudUser.displayName || cloudUser.email : 'ผู้เยี่ยมชม'}

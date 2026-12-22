@@ -16,7 +16,7 @@ export default function AuthGateScreen({
 
         <div>
           <h1 className="font-display text-3xl font-bold tracking-tight text-[#3d3142]">
-            Caldift
+            Caldef
           </h1>
           <p className="mt-1 text-sm font-semibold text-[#7a687f]">
             เกมผจญภัยดูแลสุขภาพ & ปั้นหุ่น 3D
