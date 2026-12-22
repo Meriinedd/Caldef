@@ -1,0 +1,56 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ข้อมูลส่วนตัวของแต่ละบัญชี (แยกตาม Gmail uid)
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // โปรไฟล์สาธารณะสำหรับแสดงผู้เล่นออนไลน์และส่งคำสั่งภารกิจ
+    match /players/{userId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // คำสั่งภารกิจระหว่างผู้เล่น:
+    // - อ่านได้เฉพาะผู้สั่งหรือผู้รับ
+    // - สร้างได้เฉพาะผู้สั่งที่พลังมากกว่าผู้รับจริง
+    // - ผู้รับสามารถ: แจ้งทำเสร็จ (completed_claimed), ต่อรองเปลี่ยนภารกิจ (pending), หรือปิดภารกิจเมื่อหมดเวลา (expired)
+    // - ผู้สั่งสามารถ: ยืนยันผ่าน (verified) หรือไม่ผ่าน (rejected)
+    match /challenges/{challengeId} {
+      allow read: if request.auth != null &&
+        (resource.data.senderUid == request.auth.uid ||
+         resource.data.targetUid == request.auth.uid);
+
+      allow create: if request.auth != null &&
+        request.resource.data.senderUid == request.auth.uid &&
+        request.resource.data.senderUid != request.resource.data.targetUid &&
+        request.resource.data.senderPower > request.resource.data.targetPower;
+
+      allow update: if request.auth != null && (
+        // ผู้รับแจ้งทำเสร็จ
+        (resource.data.targetUid == request.auth.uid &&
+          request.resource.data.status == 'completed_claimed' &&
+          resource.data.status == 'pending') ||
+        // ผู้รับต่อรองสุ่มภารกิจใหม่ที่ความยากใกล้เคียงกัน (ยังคงสถานะ pending)
+        (resource.data.targetUid == request.auth.uid &&
+          request.resource.data.status == 'pending' &&
+          resource.data.status == 'pending') ||
+        // ผู้รับหรือผู้สั่งบันทึกหมดเวลา
+        ((resource.data.targetUid == request.auth.uid ||
+          resource.data.senderUid == request.auth.uid) &&
+          request.resource.data.status == 'expired' &&
+          resource.data.status == 'pending') ||
+        // ผู้สั่งตรวจภารกิจ
+        (resource.data.senderUid == request.auth.uid &&
+          request.resource.data.status in ['verified', 'rejected'] &&
+          resource.data.status in ['pending', 'completed_claimed'])
+      );
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

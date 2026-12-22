@@ -1,0 +1,163 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    font-family: 'Noto Sans Thai', 'Fredoka', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    color: #3d3142;
+    background-color: #fff8f0;
+    background-image: radial-gradient(#f2dfd0 1.2px, transparent 1.2px);
+    background-size: 20px 20px;
+  }
+}
+
+.font-display {
+  font-family: 'Fredoka', 'Noto Sans Thai', system-ui, sans-serif;
+}
+
+.card-cute {
+  background: #ffffff;
+  border: 2px solid #f0e3d6;
+  border-radius: 1.75rem;
+  box-shadow: 0 5px 0 #ead9c8;
+}
+
+.card-soft {
+  background: #ffffff;
+  border: 2px solid #f2e8df;
+  border-radius: 1.5rem;
+  box-shadow: 0 3px 0 #eee1d4;
+}
+
+.btn-game {
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+}
+
+.btn-game:active {
+  transform: translateY(2px);
+}
+
+.btn-mint {
+  background-color: #2ecc95;
+  color: #ffffff;
+  border: 2px solid #22b07e;
+  box-shadow: 0 3px 0 #1f9f72;
+}
+
+.btn-mint:hover {
+  background-color: #26be89;
+}
+
+.btn-mint:active {
+  box-shadow: 0 1px 0 #1f9f72;
+}
+
+.btn-peach {
+  background-color: #ff8b6a;
+  color: #ffffff;
+  border: 2px solid #eb6f4d;
+  box-shadow: 0 3px 0 #db6140;
+}
+
+.btn-peach:hover {
+  background-color: #f97e5c;
+}
+
+.btn-peach:active {
+  box-shadow: 0 1px 0 #db6140;
+}
+
+.btn-sky {
+  background-color: #55a6ff;
+  color: #ffffff;
+  border: 2px solid #358ae8;
+  box-shadow: 0 3px 0 #2d7cd4;
+}
+
+.btn-sky:hover {
+  background-color: #469bff;
+}
+
+.btn-sky:active {
+  box-shadow: 0 1px 0 #2d7cd4;
+}
+
+.btn-cream {
+  background-color: #fff6ec;
+  color: #5c4b5f;
+  border: 2px solid #ebd9c7;
+  box-shadow: 0 3px 0 #e2ccb7;
+}
+
+.btn-cream:hover {
+  background-color: #ffeedc;
+}
+
+.btn-cream:active {
+  box-shadow: 0 1px 0 #e2ccb7;
+}
+
+/* Hide scrollbars nicely for horizontal mobile strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Animated SVG Exercise Demos */
+@keyframes bob-squat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(18px); }
+}
+
+@keyframes bob-press {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes bob-arms {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-22px); }
+}
+
+@keyframes bob-row {
+  0%, 100% { transform: translateY(4px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes bob-hinge {
+  0%, 100% { transform: rotate(0deg); transform-origin: 110px 76px; }
+  50% { transform: rotate(16deg); transform-origin: 110px 76px; }
+}
+
+@keyframes bob-bridge {
+  0%, 100% { transform: translateY(12px); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes bob-plank {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(3px); }
+}
+
+@keyframes bob-cardio {
+  0%, 100% { transform: translateY(0px) rotate(-2deg); transform-origin: 110px 100px; }
+  50% { transform: translateY(-12px) rotate(2deg); transform-origin: 110px 100px; }
+}
+
+.demo-squat, .demo-lunge { animation: bob-squat 1.8s ease-in-out infinite; }
+.demo-press .demo-arms { animation: bob-arms 1.5s ease-in-out infinite; }
+.demo-overhead .demo-arms { animation: bob-arms 1.4s ease-in-out infinite; }
+.demo-curl .demo-arms { animation: bob-arms 1.6s ease-in-out infinite; }
+.demo-row { animation: bob-row 1.5s ease-in-out infinite; }
+.demo-hinge { animation: bob-hinge 2s ease-in-out infinite; }
+.demo-bridge { animation: bob-bridge 2s ease-in-out infinite; }
+.demo-plank { animation: bob-plank 2.2s ease-in-out infinite; }
+.demo-cardio { animation: bob-cardio 0.75s ease-in-out infinite; }
