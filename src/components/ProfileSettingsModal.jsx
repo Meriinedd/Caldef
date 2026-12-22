@@ -27,6 +27,7 @@ export default function ProfileSettingsModal({
   if (!isOpen) return null
 
   const targets = calculateTargets(draft)
+  const currentBase = draft.calorieBase === 'tdee' ? 'tdee' : 'bmr'
 
   const updateField = (field, value) => {
     setDraft((prev) => ({ ...prev, [field]: value }))
@@ -104,17 +105,19 @@ export default function ProfileSettingsModal({
           <div className="rounded-2xl bg-slate-900 p-4 text-white">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="text-xs text-slate-300">เป้าหมายแคลอรี่รายวัน</p>
+                <p className="text-xs text-slate-300">
+                  เป้าหมายแคลอรี่รายวัน (อิงจาก {currentBase.toUpperCase()})
+                </p>
                 <p className="mt-0.5 text-3xl font-bold tabular-nums text-emerald-400">
                   {targets.calories.toLocaleString()}{' '}
                   <span className="text-sm font-medium text-slate-300">kcal</span>
                 </p>
               </div>
               <div className="text-right text-xs text-slate-300">
-                <p>
+                <p className={currentBase === 'bmr' ? 'text-emerald-300' : ''}>
                   BMR <span className="font-semibold tabular-nums text-white">{targets.bmr.toLocaleString()}</span>
                 </p>
-                <p className="mt-0.5">
+                <p className={`mt-0.5 ${currentBase === 'tdee' ? 'text-emerald-300' : ''}`}>
                   TDEE <span className="font-semibold tabular-nums text-white">{targets.tdee.toLocaleString()}</span>
                 </p>
               </div>
@@ -235,13 +238,62 @@ export default function ProfileSettingsModal({
 
           {/* Goal & Deficit */}
           <div className="space-y-2.5">
-            <label className="block text-xs font-medium text-slate-600">
-              เป้าหมายแคลอรี่ (Calorie Deficit / Surplus)
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-slate-600">
+                ฐานคำนวณแคลอรี่เริ่มต้น
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    updateField('calorieBase', 'bmr')
+                    updateField('customCalories', '')
+                  }}
+                  className={`rounded-xl border px-3 py-2 text-left transition ${
+                    currentBase === 'bmr'
+                      ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  <p className="text-xs font-bold">อิงจาก BMR (ค่าเริ่มต้น)</p>
+                  <p className="text-[11px] tabular-nums text-slate-500">
+                    ฐาน {targets.bmr.toLocaleString()} kcal/วัน
+                  </p>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    updateField('calorieBase', 'tdee')
+                    updateField('customCalories', '')
+                  }}
+                  className={`rounded-xl border px-3 py-2 text-left transition ${
+                    currentBase === 'tdee'
+                      ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  <p className="text-xs font-bold">อิงจาก TDEE (รวมกิจกรรม)</p>
+                  <p className="text-[11px] tabular-nums text-slate-500">
+                    ฐาน {targets.tdee.toLocaleString()} kcal/วัน
+                  </p>
+                </button>
+              </div>
+              <p className="mt-1.5 text-[11px] text-slate-500">
+                * BMR คือพลังงานตอนพักเฉย ๆ • TDEE คือพลังงานรวมเดิน/ออกกำลังกายทั้งวัน
+              </p>
+            </div>
+
+            <label className="block pt-1 text-xs font-medium text-slate-600">
+              ปรับเป้าหมายจากฐาน {currentBase.toUpperCase()} ({targets.baseValue.toLocaleString()} kcal)
             </label>
             <div className="grid grid-cols-2 gap-2">
               {GOAL_PRESETS.map((preset) => {
                 const active =
                   Number(draft.calorieDelta) === preset.delta && !draft.customCalories
+                const previewKcal = Math.max(
+                  targets.minSafeCalories,
+                  Math.round(targets.baseValue + preset.delta),
+                )
                 return (
                   <button
                     key={preset.id}
@@ -254,8 +306,8 @@ export default function ProfileSettingsModal({
                     }`}
                   >
                     <p className="text-xs font-semibold">{preset.label}</p>
-                    <p className="text-[11px] text-slate-500">
-                      {preset.delta > 0 ? `+${preset.delta}` : preset.delta} kcal/วัน
+                    <p className="text-[11px] tabular-nums text-slate-500">
+                      {preset.delta > 0 ? `+${preset.delta}` : preset.delta} → {previewKcal.toLocaleString()} kcal
                     </p>
                   </button>
                 )

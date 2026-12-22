@@ -7,10 +7,10 @@ export const ACTIVITY_LEVELS = [
 ]
 
 export const GOAL_PRESETS = [
-  { id: 'aggressive_cut', label: 'ลดไขมันเร่งด่วน', delta: -500, description: 'ลด ~0.5 กก./สัปดาห์' },
-  { id: 'deficit', label: 'ลดไขมันพอดี', delta: -350, description: 'ลด ~0.3 กก./สัปดาห์ (แนะนำ)' },
-  { id: 'maintain', label: 'รักษาน้ำหนัก', delta: 0, description: 'กินเท่าที่ใช้ต่อวัน' },
-  { id: 'lean_bulk', label: 'เพิ่มกล้ามเนื้อ', delta: 250, description: 'เพิ่มแบบไขมันขึ้นน้อย' },
+  { id: 'aggressive_cut', label: 'ลดไขมันเร่งด่วน', delta: -300, description: 'ลดจากฐานที่เลือก' },
+  { id: 'deficit', label: 'ลดไขมันพอดี', delta: -200, description: 'แนะนำสำหรับเริ่มลด' },
+  { id: 'maintain', label: 'เท่ากับฐาน (Default)', delta: 0, description: 'กินเท่าค่า BMR/TDEE' },
+  { id: 'lean_bulk', label: 'เพิ่มกล้ามเนื้อ', delta: 250, description: 'เพิ่มจากฐานที่เลือก' },
 ]
 
 export function getActivityFactor(activityId) {
@@ -33,9 +33,11 @@ export function calculateTDEE(profile) {
 export function calculateTargets(profile) {
   const bmr = calculateBMR(profile)
   const tdee = calculateTDEE(profile)
+  const calorieBase = profile.calorieBase === 'tdee' ? 'tdee' : 'bmr'
+  const baseValue = calorieBase === 'tdee' ? tdee : bmr
   const delta = Number(profile.calorieDelta) || 0
   const minSafeCalories = profile.gender === 'female' ? 1200 : 1400
-  const computedCalories = Math.max(minSafeCalories, Math.round(tdee + delta))
+  const computedCalories = Math.max(minSafeCalories, Math.round(baseValue + delta))
 
   const calories =
     profile.customCalories && Number(profile.customCalories) > 0
@@ -58,12 +60,14 @@ export function calculateTargets(profile) {
   return {
     bmr,
     tdee,
+    calorieBase,
+    baseValue,
     computedCalories,
     calories,
     protein,
     carbs,
     fat,
-    isBelowSafeFloor: tdee + delta < minSafeCalories && !profile.customCalories,
+    isBelowSafeFloor: baseValue + delta < minSafeCalories && !profile.customCalories,
     minSafeCalories,
   }
 }
